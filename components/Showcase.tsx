@@ -2,8 +2,15 @@
 
 import Image from "next/image";
 import { Tooltip } from "@/components/ui/tooltip-card";
+import { useEffect, useState } from "react";
 
 export default function Showcase() {
+  const [canHover, setCanHover] = useState(false);
+
+  useEffect(() => {
+    setCanHover(window.matchMedia("(hover: hover)").matches);
+  }, []);
+
   const items = [
     {
       title: "Project One",
@@ -29,43 +36,53 @@ export default function Showcase() {
 
   return (
     <section className="py-24 px-6">
-
-      {/* Almost full-width container */}
       <div className="max-w-[1400px] mx-auto">
-        <h2 className="text-4xl text-center font-bold text-gray-900 pb-8">Illustrations</h2>
+        <h2 className="text-4xl text-center font-bold text-gray-900 pb-8">
+          Illustrations
+        </h2>
+
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-10">
-
-          {items.map((item, i) => (
-            <Tooltip
-              key={i}
-              containerClassName="block cursor-pointer"
-              content={
-                <div className="max-w-xs">
-                  <p className="text-sm text-neutral-600">
-                    {item.description}
-                  </p>
-                </div>
-              }
-            >
-              {/* Bento-style framed card */}
-              <div className="group rounded-xl border border-black p-4 transition duration-200 hover:shadow-xl hover:-translate-y-1">
-
-                {/* Portrait image */}
+          {items.map((item, i) => {
+            const card = (
+              <div className="group rounded-xl border border-black p-4 transition duration-200 md:hover:shadow-xl md:hover:-translate-y-1">
                 <div className="relative w-full aspect-[3/4] overflow-hidden rounded-lg">
-
                   <Image
                     src={item.image}
                     alt={item.title}
                     fill
                     sizes="(max-width: 640px) 100vw, 50vw"
-                    className="object-fill transition-transform duration-500 group-hover:scale-105"
+                    className="object-cover md:transition-transform md:duration-500 md:group-hover:scale-105"
                   />
-
                 </div>
               </div>
-            </Tooltip>
-          ))}
+            );
 
+            // ✅ Desktop → Tooltip
+            if (canHover) {
+              return (
+                <Tooltip
+                  key={i}
+                  containerClassName="block cursor-pointer"
+                  content={
+                    <div className="max-w-xs">
+                      <p className="text-sm text-neutral-600">
+                        {item.description}
+                      </p>
+                    </div>
+                  }
+                >
+                  {card}
+                </Tooltip>
+              );
+            }
+
+            // ✅ Mobile → No tooltip
+            return (
+              <div key={i}>
+                {card}
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>
